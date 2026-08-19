@@ -1,0 +1,34 @@
+# 环境与密钥
+.env
+.env.local
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 依赖
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# 构建产物与日志
+dist/
+build/
+.next/
+out/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# 测试/覆盖率/缓存
+coverage/
+.pytest_cache/
+.ruff_cache/
+
+# 编辑器/系统
+.DS_Store
+Thumbs.db
+.idea/
+*.swp

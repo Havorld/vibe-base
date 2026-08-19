@@ -1,0 +1,15 @@
+# 跨编辑器的基础格式统一；语言级格式化交给各项目 lint/format 工具
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{sh}]
+indent_style = space
+indent_size = 2
