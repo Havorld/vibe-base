@@ -4,7 +4,7 @@
 > `.trae/rules/project_rules.md`、`CLAUDE.md` 等工具入口均指向本文件，请先完整阅读。
 > 本文件只放**语言无关**的核心协作规范；语言/技术栈特定规范见 `rules/` 目录（按需引入）。
 
-## 项目背景 <!-- TODO：复制模板后首先填写 -->
+## 项目背景 <!-- 复制模板后首先填写 -->
 
 - **项目名称**：VibeBase
 - **项目目录**：vibe-base
@@ -29,7 +29,7 @@
 
 1. **先计划，再动手**。超出"改一行代码"级别的任务，先用简短列表说明打算怎么做、会改哪些文件，经确认后再写代码
 2. **增量推进**。一次改动聚焦一个小目标；不把无关的重构和新功能混在一起
-3. **改完自证**。写完优先跑测试 / lint / type check 自行验证，而不是等人发现问题；没有自动化测试时至少手动过一遍关键路径
+3. **改完自证**。优先执行 `scripts/check.sh`；未配置自动化检查时至少手动验证关键路径，并说明验证范围
 4. **保持文档同步**。功能有实质变化时，同步更新 `project/` 与 `docs/` 中的对应文档
 5. **收尾外化**。阶段性工作完成后更新 `project/PROJECT_SPEC.md` 与 `project/TASKS.md`，重要取舍记入 `project/DECISIONS.md`
 
@@ -47,9 +47,13 @@
 
 ## 语言特定规范
 
-<!-- 复制模板后：从 rules/ 挑选对应语言片段的内容合并到此处，或保留下方引用 -->
+复制模板后，从 `presets/README.md` 选择技术栈，并在这里列出实际启用的规则文件。例如：
 
-按本项目技术栈，遵循：`rules/<对应语言>.md`（见 [rules/README.md](rules/README.md)）。
+```text
+本项目遵循：rules/typescript-node.md、rules/general-frontend.md、rules/react-typescript.md
+```
+
+规则文件保持独立，不复制进本文件，避免核心规则与技术栈规则出现两份版本。未启用的规则可在项目稳定后删除。
 
 ## 文件组织
 
@@ -76,8 +80,8 @@
 ## 任务与进度
 
 - 3 步以上的任务用 Todo 工具跟踪进度，完成一项立即标记，不积攒
-- 任务拆解与当前进度看 `project/TASKS.md`，开始新任务前先更新该文件
-- 会话开始时先读 `project/PROJECT_SPEC.md` 恢复项目上下文
+- 任务拆解与当前进度看 `project/TASKS.md`；开始新任务前先更新该文件
+- 会话开始时先读 `project/PROJECT_SPEC.md` 与 `project/TASKS.md`；功能任务再读对应 `specs/` 文件
 
 ## Git 约定
 

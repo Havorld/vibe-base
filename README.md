@@ -1,9 +1,23 @@
-# Vibe Coding 模板
+# VibeBase
 
-通用 AI 结对编程（Vibe Coding）项目基座，采用「**通用核心层 + 语言插件层**」结构：
+面向 AI 结对编程（Vibe Coding）的通用项目基座。复制本仓库后，完成一次项目配置即可开始开发。
+
+## 五分钟启动
+
+1. 复制本目录到新项目位置（不复制 `.git/`），然后执行 `git init`。
+2. 在 `AGENTS.md` 和 `project/PROJECT_SPEC.md` 填写项目背景。
+3. 在 `presets/README.md` 选择技术栈，将选中的规则文件路径写入 `AGENTS.md` 的「语言特定规范」章节；规则文件无需复制粘贴。
+4. 使用官方 CLI 生成业务项目骨架，并将真实目录结构写入 `docs/ARCHITECTURE.md`。
+5. 按实际技术栈改写 `scripts/setup.sh` 与 `scripts/check.sh`，复制 `.env.example` 为 `.env` 后填写本地配置。
+6. 创建第一个 `specs/<功能名>.md`，按 `docs/workflow.md` 开始开发。
+
+首次配置完成后，先执行 `scripts/setup.sh`，再执行 `scripts/check.sh` 验证质量入口可用。
+
+## 设计原则
 
 - **核心层**（根目录 + `project/` + `docs/` + `memory/`）：与语言无关的协作规范、文档结构、工作流，只需要打磨这一份
-- **插件层**（`rules/`）：语言/技术栈特定规范片段，新项目按需挑选合并，加新语言只需加一个片段
+- **插件层**（`rules/`）：语言/技术栈特定规范片段，按需引用；加新语言只需新增一个片段
+- **官方脚手架优先**：业务代码骨架由对应生态的官方 CLI 生成，VibeBase 只管理协作与质量约定
 
 ## 目录结构
 
@@ -32,15 +46,6 @@
 ├── .editorconfig / .env.example / .gitignore
 ```
 
-## 快速开始（复制为新项目）
-
-1. 复制本目录到新项目位置（不复制 `.git/`），`git init`
-2. 填写 `AGENTS.md` 顶部「项目背景」TODO 区
-3. 填写 `project/PROJECT_SPEC.md` 的项目背景与当前状态
-4. 确定技术栈：查 `presets/README.md` 选脚手架命令，把对应 `rules/` 片段合并进 `AGENTS.md`「语言特定规范」，删掉用不到的片段
-5. `cp .env.example .env` 填入真实配置（按需改写 `scripts/setup.sh` 后运行）
-6. 开始第一个功能：复制 `specs/TEMPLATE.md` → 填写 → 让 AI 读 `AGENTS.md` + `project/` → 按 [docs/workflow.md](docs/workflow.md) 四步走
-
 ## 规则体系说明
 
 采用**单一来源**设计，避免多处维护不一致：
@@ -48,18 +53,13 @@
 - `AGENTS.md`：唯一完整版核心规范（语言无关）
 - `.trae/rules/project_rules.md`：Trae 自动加载的入口，指向 `AGENTS.md`
 - `CLAUDE.md`：Claude Code 自动读取的入口，指向 `AGENTS.md`
-- `rules/*.md`：语言插件，按技术栈选择性合并
+- `rules/*.md`：语言插件，按技术栈选择性引用
 
-更换或新增 AI 工具时，只需为其创建一个指向 `AGENTS.md` 的入口文件。
+更换或新增 AI 工具时，只需为其创建一个指向 `AGENTS.md` 的最小入口文件，不要复制规则内容。
 
-## 核心理念
+## 使用边界
 
-- **先计划再动手**：避免 AI"自信地写错"，大任务先出计划、经确认再实现
-- **规格先行**：先写清楚"要什么"再写代码，避免方向性返工
-- **小步快跑 + 改完自证**：一次改动一个小目标，写完跑测试/lint 自己验证
-- **状态外化**：进度写在 `project/` 里，换会话、换工具都能无缝接续
-- **经验沉淀**：踩坑记 `memory/lessons-learned.md`，取舍记 `project/DECISIONS.md`
-
-## 为什么这样设计
-
-Vibe coding 真正决定效率的是"怎么跟 AI 协作"——上下文怎么给、任务怎么拆、怎么验证 AI 输出、规范怎么维护——这些和语言基本无关，做成稳定核心层反复打磨；语言/工具链差异做成可插拔片段，避免为每种语言维护一份几乎重复的完整模板。
+- `project/` 记录当前项目状态与决策，不存放功能实现细节。
+- `docs/` 只保留实际会使用的产品和技术文档；不适用的模板可以删除。
+- `specs/` 存放功能级规格；小于一行的改动不必单独建规格。
+- `memory/` 只记录代码和常规文档无法表达、且未来仍有价值的经验。

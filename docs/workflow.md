@@ -26,7 +26,7 @@
 
 让 AI 基于规格列出实现计划：
 
-- 技术选型（有取舍的决策记入 `project/DECISIONS.md`）
+- 技术选型（新增依赖或有明显取舍的决策记入 `project/DECISIONS.md`）
 - 文件改动清单
 - 实现顺序与每步的验证方式
 
@@ -36,17 +36,17 @@
 
 - 多步骤任务用 Todo 跟踪，完成一项标记一项
 - 每完成一步保持可运行/可验证，写完优先跑测试 / lint 自证
-- 发现规格之外的问题：小问题顺手修并说明，大问题停下来讨论
+- 发现规格之外的问题：记录下来；是否修复按影响范围与用户确认，避免任务膨胀
 
 ### 4. 收尾（Wrap up）
 
 - 更新 `project/PROJECT_SPEC.md`（状态）与 `project/TASKS.md`（进度）
 - 重要取舍沉淀到 `project/DECISIONS.md`；有实质功能变化时同步 `docs/` 对应文档
-- 本轮用得顺手的高效提示词存入 `prompts/`；踩过的坑记入 `memory/lessons-learned.md`
+- 有可复用价值的提示词存入 `prompts/`；可复现且未来仍可能遇到的坑记入 `memory/lessons-learned.md`
 
 ## 会话开始 / 结束
 
-**开始**：让 AI 先读 `project/PROJECT_SPEC.md`、`project/TASKS.md` 与本次任务相关的 spec。
+**开始**：让 AI 先读 `AGENTS.md`、`project/PROJECT_SPEC.md`、`project/TASKS.md` 与本次任务相关的 spec。
 
 **结束**：更新 project/ 下的状态文档，确保下一次会话（或换一个 AI 工具）能无缝接续。
 
