@@ -44,6 +44,12 @@ def test_detect_gradle_by_build_gradle(tmp_path: Path) -> None:
     assert profile.test[0] == "./gradlew"
 
 
+def test_all_profiles_have_typecheck_command() -> None:
+    # 每个内置 profile 都必须配置类型检查命令（流程要求的护栏之一）。
+    for key, profile in PROFILES.items():
+        assert profile.typecheck, f"{key} 缺少 typecheck 命令"
+
+
 def test_detect_scala_by_build_sbt(tmp_path: Path) -> None:
     (tmp_path / "build.sbt").write_text("// sbt", encoding="utf-8")
     profile = detect_language(tmp_path)

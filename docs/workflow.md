@@ -36,8 +36,10 @@
 ### 3. 实现（Implement）
 
 - 多步骤任务用 Todo 跟踪，完成一项标记一项
-- 每完成一步保持可运行/可验证，写完优先跑 `vibe test` / `vibe lint` 自证
+- **测试先行**：让 AI 先生成测试用例再生成实现（TDD 风格）——AI 生成测试通常比生成实现更可靠，用测试锁住行为边界
+- 每完成一步保持可运行/可验证，写完优先跑 `vibe lint` / `vibe typecheck` / `vibe test` 自证
 - 发现规格之外的问题：记录下来；是否修复按影响范围与用户确认，避免任务膨胀
+- **提交节奏**：小颗粒度提交到开发分支（见下方「分支策略」），commit message 用中文 `<类型>: <做了什么>` 格式；pre-commit 钩子会在提交前自动跑门禁 + lint + 类型检查
 
 ### 4. 收尾（Wrap up）
 
@@ -53,6 +55,32 @@
 
 **结束**：更新 `docs/project/` 下的状态文档与 `docs/handoff/progress.md`，确保下一次会话（或换一个 AI 工具）能无缝接续。
 
+## 分支策略
+
+默认采用 **trunk-based（主干开发）** 的小团队模式，按项目规模可升级：
+
+| 模式 | 适用场景 | 约定 |
+|---|---|---|
+| trunk-based | 0-1 探索期、单人/小团队 | 功能分支 `feat/<功能名>` 短命（1-3 天内合回）；`main` 始终可部署 |
+| GitFlow | 多版本并行维护 | 长期分支 `main`（发布）+ `develop`（集成）；发布走 `release/*` |
+
+- 开发分支命名：`feat/<功能名>`、`fix/<问题>`、`chore/<事项>`
+- push 任意分支触发轻量 CI；发起 PR 触发完整 CI + Review（见下节）
+- 合并方式：squash merge（保持主干线性历史，一个功能一个提交）
+
+## Review 与 CI（发起 PR 后）
+
+发起 **PR / 请求合并到主分支** 是流程的触发点：完整 CI 与 Review 并行跑，两者全绿 + approve 才允许 merge。
+
+| 层级 | 基座现状 |
+|---|---|
+| 自动化静态检查（CI，强制） | `.github/workflows/ci.yml`：门禁 + lint + 类型检查 + 单测；SAST（Semgrep/CodeQL）按需追加 |
+| 依赖漏洞 / Secret 扫描 | Dependabot（自动开修复 PR）+ CI 内 gitleaks |
+| AI 辅助 Review | 接入 CodeRabbit / Copilot Review 等，作为人工评审前的第一道过滤 |
+| 人工 Code Review | 按 `.github/pull_request_template.md` 自查；重点看业务正确性与"AI 幻觉"代码，格式问题交给 lint |
+
+> 本地 pre-commit（快反馈、可跳过）与 CI 门禁（不可绕过）是两层检查：内容重叠但保障级别不同，属于纵深防御设计。
+
 ## 何时写决策记录（ADR）
 
 满足任一条即记录：
@@ -62,3 +90,8 @@
 - 后来的人可能问"当初为什么这么做"
 
 格式见 `docs/project/DECISIONS.md`。
+
+## 延伸阅读
+
+- `docs/vibe-coding标准流程.md`：完整流程总览（含本基座的落地映射表）
+- `docs/deployment.md`：CD 与监控（部署项目时填写）

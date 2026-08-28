@@ -1,7 +1,7 @@
 """多语言工具链适配层：语言特定逻辑的唯一入口。
 
 多语言基座的关键抽象：语言无关的协作流程（状态、交接、门禁）在 services 层，
-语言特定的命令（setup/lint/format/test/build）集中收敛到本模块的 profile 表，
+语言特定的命令（setup/lint/format/typecheck/test）集中收敛到本模块的 profile 表，
 新增语言只需追加一个 profile，不改任何上层代码。
 
 探测规则：按 detect_order 依次检查标记文件，命中即选定该语言配置；
@@ -14,7 +14,7 @@
 from __future__ import annotations
 
 import shlex
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -31,6 +31,7 @@ class LanguageProfile:
     setup: tuple[str, ...]
     lint: tuple[str, ...]
     fmt: tuple[str, ...]
+    typecheck: tuple[str, ...]
     test: tuple[str, ...]
 
 
@@ -43,6 +44,7 @@ PROFILES: dict[str, LanguageProfile] = {
         setup=("uv", "sync"),
         lint=("ruff", "check", "scaffold", "src"),
         fmt=("ruff", "format", "scaffold", "src"),
+        typecheck=("mypy", "scaffold", "src"),
         test=("pytest", "-q"),
     ),
     "node": LanguageProfile(
@@ -52,6 +54,7 @@ PROFILES: dict[str, LanguageProfile] = {
         setup=("pnpm", "install"),
         lint=("pnpm", "lint"),
         fmt=("pnpm", "format"),
+        typecheck=("pnpm", "exec", "tsc", "--noEmit"),
         test=("pnpm", "test"),
     ),
     "java": LanguageProfile(
@@ -61,6 +64,7 @@ PROFILES: dict[str, LanguageProfile] = {
         setup=("mvn", "-q", "dependency:resolve"),
         lint=("mvn", "-q", "checkstyle:check"),
         fmt=("mvn", "-q", "spotless:apply"),
+        typecheck=("mvn", "-q", "compile", "test-compile"),
         test=("mvn", "-q", "test"),
     ),
     # Gradle 构建的 JVM 项目（Java / Kotlin / Scala 均可）单独成档，
@@ -72,6 +76,7 @@ PROFILES: dict[str, LanguageProfile] = {
         setup=("./gradlew", "-q", "dependencies"),
         lint=("./gradlew", "-q", "checkstyleMain"),
         fmt=("./gradlew", "-q", "spotlessApply"),
+        typecheck=("./gradlew", "-q", "compileJava", "compileTestJava"),
         test=("./gradlew", "-q", "test"),
     ),
     "go": LanguageProfile(
@@ -81,6 +86,7 @@ PROFILES: dict[str, LanguageProfile] = {
         setup=("go", "mod", "download"),
         lint=("golangci-lint", "run"),
         fmt=("gofmt", "-w", "."),
+        typecheck=("go", "build", "./..."),
         test=("go", "test", "./..."),
     ),
     # Scala 主流构建为 sbt；用 Maven/Gradle 构建的 Scala 项目走
@@ -92,6 +98,7 @@ PROFILES: dict[str, LanguageProfile] = {
         setup=("sbt", "update"),
         lint=("sbt", "scalastyle"),
         fmt=("sbt", "scalafmt"),
+        typecheck=("sbt", "compile"),
         test=("sbt", "test"),
     ),
 }
@@ -148,7 +155,7 @@ def _apply_overrides(profile: LanguageProfile, overrides: dict[str, Any]) -> Lan
     """
     if not isinstance(overrides, dict):
         return profile
-    valid_keys = ("setup", "lint", "fmt", "test")
+    valid_keys = ("setup", "lint", "fmt", "typecheck", "test")
     fields: dict[str, tuple[str, ...]] = {}
     for key in valid_keys:
         value = overrides.get(key)
@@ -159,4 +166,15 @@ def _apply_overrides(profile: LanguageProfile, overrides: dict[str, Any]) -> Lan
         elif isinstance(value, list) and all(isinstance(x, str) for x in value):
             fields[key] = tuple(value)
         # 非法类型的覆盖项直接忽略，不中断质量流程。
-    return replace(profile, **fields) if fields else profile
+    if not fields:
+        return profile
+    return LanguageProfile(
+        key=profile.key,
+        label=profile.label,
+        markers=profile.markers,
+        setup=fields.get("setup", profile.setup),
+        lint=fields.get("lint", profile.lint),
+        fmt=fields.get("fmt", profile.fmt),
+        typecheck=fields.get("typecheck", profile.typecheck),
+        test=fields.get("test", profile.test),
+    )

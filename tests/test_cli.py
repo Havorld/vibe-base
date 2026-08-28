@@ -53,4 +53,24 @@ def test_quality_commands_without_toolchain(tmp_path: Path) -> None:
 
     os.chdir(tmp_path)
     assert main(["lint"]) == 0
+    assert main(["typecheck"]) == 0
     assert main(["test"]) == 0
+
+
+def test_hooks_install_creates_pre_commit(handoff_repo: Path) -> None:
+    # hooks install 在 git 仓库中生成可执行钩子；无 .git 时返回 1。
+    assert main(["hooks", "install"]) == 1  # 临时仓库无 .git
+    (handoff_repo / ".git" / "hooks").mkdir(parents=True)
+    assert main(["hooks", "install"]) == 0
+    hook = handoff_repo / ".git" / "hooks" / "pre-commit"
+    assert hook.exists()
+    assert hook.read_text(encoding="utf-8").startswith("#!/bin/sh")
+    assert (hook.stat().st_mode & 0o100) != 0
+    # 已存在钩子时不覆盖，仍返回成功。
+    assert main(["hooks", "install"]) == 0
+
+
+def test_hook_blocks_on_gate_failure(handoff_repo: Path) -> None:
+    # 门禁不通过（删除必需文档）时 hook 返回非 0。
+    (handoff_repo / "docs" / "handoff" / "checklist.md").unlink()
+    assert main(["hook"]) == 1

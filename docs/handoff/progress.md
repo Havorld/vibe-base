@@ -4,8 +4,8 @@
 ## 当前交接（由 `vibe sync` 自动覆盖）
 - 同步日期：2026-08-28
 - 当前分支：`main`
-- 最近提交：a4db9a9 ...
-- 未提交改动文件数：24
+- 最近提交：efa3ac7 support scala
+- 未提交改动文件数：13
 - 进行中的功能：
   - （当前无进行中的功能）
 - 恢复命令：`vibe load-context` / `vibe check`

@@ -17,6 +17,7 @@
 - [x] 优化 Vibe Coding 通用基座 — 统一规则入口，明确技术栈配置路径，补齐模板质量检查和提示词库说明。
 - [x] 多语言分包优化 — 新增 `scaffold/` 工具层（状态/交接/门禁/多语言质量命令）与 `tests/`（29 用例）；文档层整合进 `docs/`（project/handoff/templates/prompts/memory）；新增交接三件套与 `vibe` CLI。
 - [x] 多语言适配增强 — 拆分 `gradle` profile、新增 `scala` profile、支持 `[tool.vibe.commands]` 项目侧命令覆盖；测试增至 34 用例并全量通过。
+- [x] 按 vibe coding 标准流程补齐基座能力 — 各语言 profile 增加 `typecheck`（`vibe typecheck`）；新增零依赖 `vibe hooks install`（pre-commit 自动跑门禁 + lint + 类型检查）；`setup.sh` 自动装 mypy 与钩子；新增 CI（`.github/workflows/ci.yml`）+ Dependabot + gitleaks Secret 扫描 + PR 模板；`vibe coding标准流程.md` 移入 `docs/` 并补落地映射；`workflow.md` 补分支策略/测试先行/Review，`deployment.md` 补 CD/监控；测试增至 37 用例、覆盖率 87%、mypy 全绿。
 
 ## 阻塞 / 待决策
 

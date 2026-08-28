@@ -1,0 +1,40 @@
+# 持续集成：任意分支 push / PR 均触发（轻量门禁 + 质量检查 + 安全扫描）。
+# 本地护栏（pre-commit）是"快反馈、可跳过"，这里是不可绕过的强制门槛。
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  quality:
+    name: 门禁 + 质量检查
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 初始化环境（uv 引导 + 钩子安装）
+        run: ./scripts/setup.sh
+
+      - name: 门禁检查（结构完整性 + 状态约束 + 单元测试）
+        run: ./scripts/check.sh
+
+      - name: Lint（只读检查，不自动修复）
+        run: ./.venv/bin/vibe lint
+
+      - name: 类型检查
+        run: ./.venv/bin/vibe typecheck
+
+  security:
+    name: 安全扫描
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gitleaks 需要全量历史扫描密钥泄露
+
+      - name: Secret 扫描（gitleaks）
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

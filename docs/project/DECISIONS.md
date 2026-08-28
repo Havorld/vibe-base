@@ -22,6 +22,13 @@
 
 ## 记录
 
+### 2026-08-28：pre-commit 钩子用原生 git 脚本实现，不引入 pre-commit/husky 框架
+
+- **背景**：`vibe coding标准流程` 要求提交前强制跑门禁与质量检查，防止"幻觉参数"等错误进库；备选方案是引入 `pre-commit` 框架（Python 生态）或 `husky`（Node 生态）
+- **选择**：`vibe hooks install` 生成原生 `.git/hooks/pre-commit` shell 脚本，调用 `vibe hook`（门禁 + lint + 类型检查）；`setup.sh` 安装时自动执行
+- **原因**：基座定位多语言、零新增依赖是硬约束——框架方案会把工具链锁死在某一语言生态，且引入额外配置与学习成本；原生脚本 + `vibe` CLI 复用现有工具层，命令解析含 `.venv/bin/vibe` 回退，未激活环境也能工作。代价：钩子能力较框架弱（无 stage 级缓存等高级特性），但当前需求用不上
+- **取舍**：钩子内**不跑测试**（只门禁 + lint + typecheck），保证提交快反馈；测试由 `vibe test` 与 CI 兜底，符合流程文档"本地快、CI 严"的分层设计
+
 ### 2026-08-28：语言 profile 支持项目侧命令覆盖，拆分 Gradle 并新增 Scala
 
 - **背景**：内置 profile 的命令是约定式默认值（如假设 Node 项目有 `lint`/`format` script），与实际工具链不符时只能改 `languages.py` 源码；且原 `java` profile 的 markers 含 `build.gradle`，Gradle 项目会被误分发到 `mvn` 命令；Scala 用户询问能否共用 java profile

@@ -33,7 +33,7 @@ echo "uv 版本：$(uv --version)"
 # 2. 用 uv 创建虚拟环境并安装工具层（可编辑安装 + 测试依赖）。
 #    --python 指定版本：缺失时 uv 会自动下载对应解释器，用户无感知。
 if uv venv .venv --python "$PYTHON_VERSION" 2>/dev/null \
-  && uv pip install --python .venv/bin/python -q -e . pytest pytest-cov 2>/dev/null; then
+  && uv pip install --python .venv/bin/python -q -e . pytest pytest-cov mypy 2>/dev/null; then
   echo "✅ 环境初始化完成（uv 引导）。"
 else
   # 3. 兜底：无网络等场景下，回退系统 Python 自建环境。
@@ -53,12 +53,16 @@ else
   echo "使用系统 $PYTHON_BIN 创建虚拟环境..."
   "$PYTHON_BIN" -m venv .venv
   ./.venv/bin/pip install -q --upgrade pip
-  ./.venv/bin/pip install -q -e . pytest pytest-cov
+  ./.venv/bin/pip install -q -e . pytest pytest-cov mypy
   echo "✅ 环境初始化完成（系统 Python 兜底）。"
 fi
+
+# 4. 安装 git pre-commit 钩子（提交前自动跑门禁 + lint + 类型检查）。
+./.venv/bin/vibe hooks install
 
 echo ""
 echo "常用命令（可先执行 source .venv/bin/activate）："
 echo "  vibe check       门禁检查"
 echo "  vibe setup       按业务技术栈安装依赖"
+echo "  vibe typecheck   按业务技术栈执行类型检查"
 echo "  vibe test        按业务技术栈运行测试"

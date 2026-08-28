@@ -67,7 +67,8 @@ vibe auto-save
 | `vibe sync` | 将 Git 摘要同步进 progress.md 交接区块 |
 | `vibe load-context` | 输出会话恢复上下文 |
 | `vibe auto-save` | 同步交接 + 收尾门禁（会话收尾一键） |
-| `vibe setup/lint/fmt/test` | 按检测到的技术栈执行对应质量命令 |
+| `vibe setup/lint/fmt/typecheck/test` | 按检测到的技术栈执行对应质量命令 |
+| `vibe hooks install` | 安装 git pre-commit 钩子（提交前自动跑门禁 + lint + 类型检查；`setup.sh` 已自动执行） |
 
 技术栈按标记文件自动探测（`pyproject.toml`→python、`package.json`→node、`go.mod`→go、`pom.xml`/`build.gradle`→java），也可在 `pyproject.toml` 的 `[tool.vibe].language` 显式指定。
 
@@ -105,7 +106,7 @@ vibe auto-save
 
 1. 按 `presets/README.md` 选择技术栈，创建对应目录结构并生成 `rules/` 中需要的规则文件
 2. 在 `AGENTS.md` 中标注本项目启用的规则文件
-3. 如技术栈不在 `scaffold/languages.py` 内置 profile 中，按现有格式追加一条（含 setup/lint/fmt/test 命令）
+3. 如技术栈不在 `scaffold/languages.py` 内置 profile 中，按现有格式追加一条（含 setup/lint/fmt/typecheck/test 命令）
 4. 若个别命令与内置默认不符（如用 eslint 直调、gradle 而非 gradlew），在项目 `pyproject.toml` 中声明 `[tool.vibe].language` 并用 `[tool.vibe.commands]` 覆盖，无需改工具层源码
 
 详细流程见 `docs/workflow.md`。

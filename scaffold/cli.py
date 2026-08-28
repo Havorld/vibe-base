@@ -14,7 +14,10 @@
     vibe setup
     vibe lint
     vibe fmt
+    vibe typecheck
     vibe test
+    vibe hook          # pre-commit 钩子执行入口（门禁 + 质量检查）
+    vibe hooks install # 安装 git pre-commit 钩子
 """
 
 from __future__ import annotations
@@ -117,6 +120,18 @@ def cmd_test(args: argparse.Namespace) -> int:
     return quality.run_tests()
 
 
+def cmd_typecheck(args: argparse.Namespace) -> int:
+    return quality.run_typecheck()
+
+
+def cmd_hook(args: argparse.Namespace) -> int:
+    return quality.run_hook()
+
+
+def cmd_hooks_install(args: argparse.Namespace) -> int:
+    return quality.install_hooks()
+
+
 def build_parser() -> argparse.ArgumentParser:
     """构建命令行解析器。"""
     parser = argparse.ArgumentParser(prog="vibe", description="多语言 Vibe Coding 自动化入口")
@@ -143,7 +158,16 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("setup", help="按技术栈安装依赖").set_defaults(func=cmd_setup)
     sub.add_parser("lint", help="按技术栈执行 lint（只读）").set_defaults(func=cmd_lint)
     sub.add_parser("fmt", help="按技术栈执行格式化（就地修改）").set_defaults(func=cmd_fmt)
+    sub.add_parser("typecheck", help="按技术栈执行类型检查").set_defaults(func=cmd_typecheck)
     sub.add_parser("test", help="按技术栈执行测试").set_defaults(func=cmd_test)
+    sub.add_parser("hook", help="pre-commit 钩子执行入口（门禁 + 质量检查）").set_defaults(
+        func=cmd_hook
+    )
+    p_hooks = sub.add_parser("hooks", help="git 钩子管理")
+    hooks_sub = p_hooks.add_subparsers(dest="hooks_command", required=True)
+    hooks_sub.add_parser("install", help="安装 git pre-commit 钩子").set_defaults(
+        func=cmd_hooks_install
+    )
 
     return parser
 
