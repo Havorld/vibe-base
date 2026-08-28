@@ -12,6 +12,8 @@ node_modules/
 venv/
 __pycache__/
 *.pyc
+*.egg-info/
+.coverage
 
 # 构建产物与日志
 dist/
@@ -36,3 +38,4 @@ Thumbs.db
 .idea/
 *.iml
 *.swp
+.trae/

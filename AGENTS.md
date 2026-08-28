@@ -14,10 +14,11 @@
 
 ## 分层设计说明
 
-本模板采用「**通用核心层 + 语言插件层**」结构：
+本模板采用「**核心规则 + 语言插件 + 工具层**」三层结构：
 
-- **核心层**（本文件 + `project/` + `docs/` + `memory/`）：与语言无关的协作规范、文档结构、工作流，只需要打磨这一份
-- **插件层**（`rules/`）：语言/技术栈特定规范片段，新项目按实际技术栈挑选合并，用不到的直接忽略
+- **核心规则层**（`AGENTS.md` + `docs/`）：与语言无关的协作规范、文档结构、工作流，只需要打磨这一份
+- **语言插件层**（`rules/`）：语言/技术栈的编码规范片段，按项目实际技术栈挑选引用，用不到的直接忽略
+- **工具层**（`scaffold/`）：语言无关的协作自动化工具（状态流转、交接同步、门禁检查、多语言质量命令）；语言特定逻辑全部收敛在 `scaffold/languages.py`，业务代码写在 `src/`，两者互不依赖
 
 ## 沟通规范
 
@@ -29,9 +30,9 @@
 
 1. **先计划，再动手**。超出"改一行代码"级别的任务，先用简短列表说明打算怎么做、会改哪些文件，经确认后再写代码
 2. **增量推进**。一次改动聚焦一个小目标；不把无关的重构和新功能混在一起
-3. **改完自证**。优先执行 `scripts/check.sh`；未配置自动化检查时至少手动验证关键路径，并说明验证范围
-4. **保持文档同步**。功能有实质变化时，同步更新 `project/` 与 `docs/` 中的对应文档
-5. **收尾外化**。阶段性工作完成后更新 `project/PROJECT_SPEC.md` 与 `project/TASKS.md`，重要取舍记入 `project/DECISIONS.md`
+3. **改完自证**。优先执行 `vibe check`（门禁）与 `vibe test`；质量命令由 `scaffold/languages.py` 按检测到的技术栈分发；未配置工具链时至少手动验证关键路径，并说明验证范围
+4. **保持文档同步**。功能有实质变化时，同步更新 `docs/` 中的对应文档
+5. **收尾外化**。阶段性工作完成后更新 `docs/project/PROJECT_SPEC.md` 与 `docs/project/TASKS.md`，重要取舍记入 `docs/project/DECISIONS.md`，并执行 `vibe auto-save` 同步交接摘要
 
 详细流程见 [docs/workflow.md](docs/workflow.md)。
 
@@ -62,26 +63,31 @@
 ├── CLAUDE.md            # Claude Code 入口（指向本文件）
 ├── .trae/rules/         # Trae 规则入口（指向本文件）
 ├── rules/               # 语言插件层（python / typescript-node / react-typescript / general-frontend / java…）
-├── project/             # 项目管理文档
-│   ├── PROJECT_SPEC.md  # 项目规格 + 状态快照（开工先读，收工更新）
-│   ├── TASKS.md         # 任务拆解与进度跟踪
-│   ├── DECISIONS.md     # 技术决策记录（ADR）
-│   ├── ROADMAP.md       # 里程碑路线
-│   └── CHANGELOG.md     # 变更日志
-├── docs/                # 产品/技术文档模板（workflow / PRD / ARCHITECTURE / api / database / deployment）
-├── memory/              # 长期沉淀（项目记忆 + 经验教训）
-├── specs/               # 功能级规格，每个 feature 一份 + TEMPLATE.md 模板
-├── prompts/             # 高效提示词沉淀库
+├── scaffold/            # 工具层：语言无关的协作自动化（状态/交接/门禁/多语言质量命令）
+│   ├── core/            #   领域模型（状态常量）
+│   ├── services/        #   状态追踪 / 门禁校验 / 交接写入 / 质量命令
+│   ├── languages.py     #   多语言工具链适配层（语言特定逻辑唯一入口）
+│   ├── utils/           #   路径定位 / 文件读写
+│   └── cli.py           #   vibe 统一命令入口
+├── tests/               # scaffold 工具层测试
+├── docs/                # 文档层（静态模板 + 项目状态 + 动态交接）
+│   ├── PRD / ARCHITECTURE / api / database / deployment / workflow  # 静态产品/技术文档
+│   ├── project/         #   项目状态：PROJECT_SPEC / TASKS / DECISIONS / ROADMAP / CHANGELOG
+│   ├── handoff/         #   动态交接：feature_list.json（状态真相源）/ progress.md / checklist.md
+│   ├── templates/       #   功能级规格模板（一页纸，feature 粒度）
+│   ├── prompts/         #   高效提示词沉淀库
+│   └── memory/          #   长期沉淀（项目记忆 + 经验教训）
 ├── presets/             # 技术栈预设导航（脚手架命令 + 规则片段映射）
-├── scripts/             # setup.sh / check.sh
-└── src/                 # 源代码
+├── scripts/             # setup.sh / check.sh（委托 vibe CLI）
+└── src/                 # 业务代码（由使用者填充，与工具层隔离）
 ```
 
 ## 任务与进度
 
 - 3 步以上的任务用 Todo 工具跟踪进度，完成一项立即标记，不积攒
-- 任务拆解与当前进度看 `project/TASKS.md`；开始新任务前先更新该文件
-- 会话开始时先读 `project/PROJECT_SPEC.md` 与 `project/TASKS.md`；功能任务再读对应 `specs/` 文件
+- 任务拆解与当前进度看 `docs/project/TASKS.md`；开始新任务前先更新该文件
+- 功能状态变更只经 `vibe` CLI（`vibe start <feature_id>` / `vibe pass <feature_id> --evidence "..."`），禁止手改 `docs/handoff/feature_list.json`
+- 会话开始时先读 `docs/project/PROJECT_SPEC.md`、`docs/project/TASKS.md` 与 `docs/handoff/progress.md`；功能任务再读对应 `docs/templates/` 规格
 
 ## Git 约定
 

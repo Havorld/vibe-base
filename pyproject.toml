@@ -1,0 +1,41 @@
+# VibeBase 脚手架（scaffold/）打包与质量配置。
+# 多语言基座：本文件只服务于工具层本身；业务技术栈的检测与命令
+# 由 scaffold/languages.py 按标记文件自动分发，或在此显式声明。
+
+[project]
+name = "vibe-base-scaffold"
+version = "0.1.0"
+description = "多语言 Vibe Coding 基座的协作自动化工具（语言无关）"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+vibe = "scaffold.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["scaffold*"]
+
+# 显式指定当前项目的业务技术栈（可选）。
+# 注释掉时按标记文件自动探测；取值见 scaffold/languages.py 的 PROFILES。
+# 个别命令与内置默认不符时，可用 [tool.vibe.commands] 覆盖，例如：
+#   [tool.vibe.commands]
+#   lint = "npx eslint src"          # 字符串写法（按 shell 分词）
+#   test = ["npm", "run", "test:unit"]  # 数组写法
+[tool.vibe]
+language = "python"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--cov=scaffold --cov-report=term-missing -q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"

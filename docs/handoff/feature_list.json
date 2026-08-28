@@ -1,0 +1,51 @@
+{
+  "project": "vibe-base",
+  "last_updated": "2026-08-27",
+  "rules": {
+    "single_active_feature_per_area": true,
+    "passing_requires_evidence": true,
+    "sync_progress_on_status_change": true
+  },
+  "status_legend": {
+    "not_started": "功能尚未开始。",
+    "in_progress": "功能正在实现中。",
+    "blocked": "受阻，需先解决阻塞项。",
+    "passing": "验证通过且已附证据。"
+  },
+  "features": [
+    {
+      "id": "base-001",
+      "priority": 1,
+      "area": "tooling",
+      "title": "建立多语言工具层（scaffold）",
+      "user_visible_behavior": "可通过 vibe 命令完成状态流转、门禁检查、交接同步与多语言质量命令。",
+      "status": "passing",
+      "verification": [
+        "pytest 全量通过且覆盖率达到门槛。",
+        "vibe check / sync / load-context 输出正常。"
+      ],
+      "evidence": [
+        "2026-08-27：pytest 29 个用例全部通过，覆盖率 88%。"
+      ],
+      "blocker": "",
+      "notes": "作为模板自带的已完成示例条目，演示 passing + 证据的标准形态。"
+    },
+    {
+      "id": "base-002",
+      "priority": 2,
+      "area": "docs",
+      "title": "文档层整合（项目状态/交接/模板统一归入 docs/）",
+      "user_visible_behavior": "静态模板与动态状态各归其位，工具与文档引用路径一致。",
+      "status": "passing",
+      "verification": [
+        "原 project/、memory/、prompts/、specs/ 内容迁移完成且无悬空引用。",
+        "vibe check 门禁通过。"
+      ],
+      "evidence": [
+        "2026-08-27：目录迁移完成，AGENTS/README/scripts 全部同步新路径。"
+      ],
+      "blocker": "",
+      "notes": ""
+    }
+  ]
+}

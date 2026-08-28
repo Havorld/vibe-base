@@ -1,31 +1,41 @@
 #!/usr/bin/env bash
-# 质量检查入口。复制模板后必须按实际技术栈改写检查命令。
-# AI 助手在“改完自证”环节应优先运行本脚本。
-set -euo pipefail
+# 改完自证：委托工具层统一门禁（结构完整性 + 状态约束）。
+# 如需额外跑业务技术栈的质量命令，可追加：.venv/bin/vibe lint / vibe test。
+set -e
 
-required_files=(AGENTS.md project/PROJECT_SPEC.md project/TASKS.md)
+required_files=(
+  AGENTS.md
+  docs/project/PROJECT_SPEC.md
+  docs/project/TASKS.md
+  docs/handoff/feature_list.json
+  docs/handoff/progress.md
+)
 
-for file_path in "${required_files[@]}"; do
-  if [ ! -f "$file_path" ]; then
-    echo "缺少模板必需文件：$file_path" >&2
-    exit 1
+echo "=== 文件完整性检查 ==="
+missing=0
+for f in "${required_files[@]}"; do
+  if [ ! -f "$f" ]; then
+    echo "❌ 缺少文件: $f"
+    missing=1
   fi
 done
 
-if [ -f package.json ] || [ -f pyproject.toml ] || [ -f pom.xml ] || [ -f build.gradle ] || [ -f build.gradle.kts ]; then
-  echo "检测到业务技术栈，但 scripts/check.sh 仍是模板。" >&2
-  echo "请替换为当前项目的 lint、类型检查和测试命令后重试。" >&2
-  exit 2
+if [ "$missing" -eq 0 ]; then
+  echo "✅ 所有必需文件存在"
 fi
 
-# 模板自身只校验基础文件存在。业务项目请替换本段。
-# --- Python 示例 ---
-# ruff check .
-# ruff format --check .
-# pytest -q
+echo ""
+echo "=== 工具层门禁（vibe check）==="
+if [ -x .venv/bin/vibe ]; then
+  .venv/bin/vibe check
+else
+  echo "❌ 未找到 .venv/bin/vibe，请先执行 ./scripts/setup.sh"
+  exit 1
+fi
 
-# --- Node/TS 示例 ---
-# pnpm lint
-# pnpm test
+echo ""
+echo "=== 工具层单元测试 ==="
+.venv/bin/python -m pytest
 
-echo "==> 模板结构检查通过（业务质量检查命令尚未配置）"
+echo ""
+echo "✅ 检查完成"

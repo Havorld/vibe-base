@@ -18,6 +18,7 @@
 | Node + TS | 手动 `pnpm init` 或用框架 CLI（nest/express 等） | `typescript-node.md` |
 | Python + FastAPI | `uv init` 后加 fastapi 依赖 | `python.md` |
 | Java + Spring Boot | Spring Initializr（start.spring.io）或 `sdkman install java` 后手搭 | `java.md` |
+| Scala（sbt） | `sbt new scala/scala-seed.g8` 或 `sbt init` | 新建 `rules/scala.md`（照 `rules/README.md` 的格式） |
 | Go | `go mod init <module>` | 新建 `rules/go.md`（照 `rules/README.md` 的格式） |
 
 ## 移动端

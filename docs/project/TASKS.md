@@ -10,12 +10,13 @@
 
 ## 待办（按优先级）
 
-- [ ] （暂无）
+- [ ] 按实际业务技术栈填充 `src/` 并配置 `[tool.vibe].language`
 
 ## 已完成
 
-- [x] <!-- 示例：初始化项目模板 -->
 - [x] 优化 Vibe Coding 通用基座 — 统一规则入口，明确技术栈配置路径，补齐模板质量检查和提示词库说明。
+- [x] 多语言分包优化 — 新增 `scaffold/` 工具层（状态/交接/门禁/多语言质量命令）与 `tests/`（29 用例）；文档层整合进 `docs/`（project/handoff/templates/prompts/memory）；新增交接三件套与 `vibe` CLI。
+- [x] 多语言适配增强 — 拆分 `gradle` profile、新增 `scala` profile、支持 `[tool.vibe.commands]` 项目侧命令覆盖；测试增至 34 用例并全量通过。
 
 ## 阻塞 / 待决策
 

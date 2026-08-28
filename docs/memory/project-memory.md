@@ -1,7 +1,7 @@
 # 项目记忆（Project Memory）
 
 > 存放"代码里看不出来、但对理解项目至关重要"的长期上下文。AI 助手会话开始时应读取。
-> 与 `project/PROJECT_SPEC.md` 的区别：SPEC 是当前状态快照，这里是跨阶段的持久记忆。
+> 与 `docs/project/PROJECT_SPEC.md` 的区别：SPEC 是当前状态快照，这里是跨阶段的持久记忆。
 
 ## 项目演进脉络
 
