@@ -38,6 +38,6 @@ jobs:
           fetch-depth: 0 # gitleaks 需要全量历史扫描密钥泄露
 
       - name: Secret 扫描（gitleaks）
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
