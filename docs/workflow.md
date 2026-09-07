@@ -21,7 +21,7 @@
 
 保持轻量，一页纸以内。写不清楚的地方标注"待定"，与 AI 讨论后补全。
 产品级的需求梳理用 `docs/PRD.md`，功能级的用 `docs/templates/`。
-同时在 `docs/handoff/feature_list.json` 登记功能条目，作为状态真相源。
+同时用 `vibe add <feature_id> --title "..."` 登记功能条目（写入状态真相源 `feature_list.json`），用 `vibe list` 可随时总览全部功能状态。
 
 ### 2. 制定计划（Plan）
 

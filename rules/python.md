@@ -16,8 +16,8 @@
 ## 代码规范
 
 - 强制类型标注（type hints），公共函数/方法必须有类型签名
-- Lint/format 用 `ruff`（同时覆盖 lint 和 format）
-- 命令：`ruff check .` / `ruff format .`
+- Lint/format 用 `ruff`（同时覆盖 lint 和 format），类型检查用 `mypy`
+- 命令：`vibe lint` / `vibe fmt` / `vibe typecheck`（默认作用域整个仓库；需要缩小范围或实际工具链不同时，在 `pyproject.toml` 的 `[tool.vibe.commands]` 覆盖）
 - 配置和密钥走环境变量 + `.env`（不提交进仓库），不要硬编码
 - 避免在业务代码里裸用 `print`，用 `logging`
 - 路径不硬编码绝对路径，统一从配置/环境变量取

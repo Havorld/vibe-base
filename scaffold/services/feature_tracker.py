@@ -6,10 +6,11 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
-from ..core.models import IN_PROGRESS, PASSING, is_valid_status
+from ..core.models import IN_PROGRESS, NOT_STARTED, PASSING, is_valid_status
 from ..utils import io, paths
 
 
@@ -25,10 +26,13 @@ class FeatureTracker:
         self.path = paths.feature_list_path(self.root)
 
     def load(self) -> dict[str, Any]:
-        """加载功能清单；文件缺失时抛出 FeatureError 给出明确提示。"""
+        """加载功能清单；文件缺失或损坏时抛出 FeatureError 给出明确提示。"""
         if not self.path.exists():
             raise FeatureError(f"未找到功能清单：{self.path}")
-        return io.read_json(self.path)
+        try:
+            return io.read_json(self.path)
+        except json.JSONDecodeError as exc:
+            raise FeatureError(f"功能清单不是合法 JSON：{self.path}（{exc}）") from exc
 
     def save(self, data: dict[str, Any]) -> None:
         """写回功能清单，并刷新 last_updated 时间戳。"""
@@ -41,6 +45,39 @@ class FeatureTracker:
             if feature.get("id") == feature_id:
                 return feature
         raise FeatureError(f"功能不存在：{feature_id}")
+
+    def add(
+        self, feature_id: str, title: str, area: str = "", priority: int | None = None
+    ) -> dict[str, Any]:
+        """登记新功能（not_started），让"登记→流转"全程走 CLI。
+
+        拒绝重复 id；priority 缺省时按现有最大值 +1 自动编号。
+        """
+        data = self.load()
+        features = data.get("features", [])
+        if not isinstance(features, list):
+            raise FeatureError(f"features 字段不是列表，无法登记新功能：{self.path}")
+        if any(isinstance(f, dict) and f.get("id") == feature_id for f in features):
+            raise FeatureError(f"功能已存在：{feature_id}")
+        if priority is None:
+            existing = [
+                f["priority"]
+                for f in features
+                if isinstance(f, dict) and isinstance(f.get("priority"), int)
+            ]
+            priority = max(existing, default=0) + 1
+        feature: dict[str, Any] = {
+            "id": feature_id,
+            "priority": priority,
+            "area": area,
+            "title": title,
+            "status": NOT_STARTED,
+            "evidence": [],
+        }
+        features.append(feature)
+        data["features"] = features
+        self.save(data)
+        return feature
 
     def start(self, feature_id: str) -> dict[str, Any]:
         """将目标功能置为 in_progress，并强制"同区域单活跃"约束。"""
@@ -75,9 +112,15 @@ class FeatureTracker:
         return target
 
     def set_status(self, feature_id: str, status: str) -> dict[str, Any]:
-        """设置任意合法状态（如 blocked / not_started）。"""
+        """设置任意合法状态（如 blocked / not_started）。
+
+        passing 不在此列：它必须带证据，只能经 mark_pass 流转，
+        否则会制造出门禁必挂的非法状态。
+        """
         if not is_valid_status(status):
             raise FeatureError(f"非法状态：{status}")
+        if status == PASSING:
+            raise FeatureError("passing 必须附带证据，请使用 vibe pass <id> --evidence")
         data = self.load()
         target = self._find(data, feature_id)
         target["status"] = status

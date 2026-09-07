@@ -14,8 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 初始化环境（uv 引导 + 钩子安装）
-        run: ./scripts/setup.sh
+      - name: 初始化环境（uv 引导；CI 无需 git 钩子）
+        run: VIBE_NO_HOOKS=1 ./scripts/setup.sh
 
       - name: 门禁检查（结构完整性 + 状态约束 + 单元测试）
         run: ./scripts/check.sh
@@ -25,6 +25,9 @@ jobs:
 
       - name: 类型检查
         run: ./.venv/bin/vibe typecheck
+
+      - name: 测试（显式走 vibe 入口，技术栈变更时 CI 不漏测）
+        run: ./.venv/bin/vibe test
 
   security:
     name: 安全扫描

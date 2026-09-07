@@ -14,6 +14,8 @@
 
 ## 已完成
 
+- [x] CLI 状态总览与登记闭环 — 新增 `vibe list`（全功能状态总览）、`vibe add`（CLI 登记，闭环"状态只经 CLI 变更"原则）、`vibe --version`；测试 50→58 用例、覆盖率 90%，lint/mypy 全绿；同步修正 CHANGELOG 用例数与 rust profile 漏记的文档漂移。
+- [x] 基座健壮性与一致性优化 — 修复 progress 锚点错乱丢数据、门禁对损坏 JSON/缺失 id 崩溃、子目录执行含路径命令误报 127；堵住 status 直接设 passing 的证据旁路；`uv sync` 闭环（补 [dependency-groups] + [build-system]，vibe setup 即装齐 pytest/mypy/ruff）；必需文件清单下沉 gate_checker 单一来源；非法 language 显式告警；Gradle typecheck 改 classes 覆盖 Kotlin；测试 37→50 用例、覆盖率 90%。
 - [x] 优化 Vibe Coding 通用基座 — 统一规则入口，明确技术栈配置路径，补齐模板质量检查和提示词库说明。
 - [x] 多语言分包优化 — 新增 `scaffold/` 工具层（状态/交接/门禁/多语言质量命令）与 `tests/`（29 用例）；文档层整合进 `docs/`（project/handoff/templates/prompts/memory）；新增交接三件套与 `vibe` CLI。
 - [x] 多语言适配增强 — 拆分 `gradle` profile、新增 `scala` profile、支持 `[tool.vibe.commands]` 项目侧命令覆盖；测试增至 34 用例并全量通过。

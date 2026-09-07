@@ -1,41 +1,75 @@
-# 环境与密钥
+# ===== 环境与密钥 =====
+# .env.* 覆盖 .env.local / .env.development 等所有变体；共享模板仅放行 .env.example
 .env
-.env.local
 .env.*
 !.env.example
 *.pem
 *.key
+*.p12
+*.pfx
 
-# 依赖
-node_modules/
+# ===== Python（scaffold 工具层 & Python 业务栈）=====
 .venv/
 venv/
 __pycache__/
-*.pyc
+*.py[cod]
 *.egg-info/
+.eggs/
 .coverage
-
-# 构建产物与日志
-dist/
-build/
-target/
-.next/
-out/
-.turbo/
-*.log
-npm-debug.log*
-pnpm-debug.log*
-
-# 测试/覆盖率/缓存
-coverage/
+.coverage.*
+htmlcov/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
 
-# 编辑器/系统
+# ===== Node / 前端 =====
+node_modules/
+*.tsbuildinfo
+.eslintcache
+.vite/
+.next/
+.nuxt/
+.output/
+.turbo/
+.pnpm-store/
+coverage/
+npm-debug.log*
+pnpm-debug.log*
+
+# ===== Java / Kotlin / Scala =====
+.gradle/
+local.properties
+.bloop/
+.metals/
+.bsp/
+
+# ===== Go =====
+*.exe
+*.test
+
+# ===== Flutter / Dart =====
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# ===== 通用构建产物与日志（dist/build 亦覆盖 Rust/scbt 等）=====
+dist/
+build/
+out/
+target/
+*.log
+
+# ===== 编辑器 / 系统 / AI 工具本地数据 =====
 .DS_Store
 Thumbs.db
 .idea/
 *.iml
 *.swp
-.trae/
+# 共享的扩展推荐可入库，其余编辑器本地状态忽略
+.vscode/*
+!.vscode/extensions.json
+# Trae 规则入口（.trae/rules/）入库，IDE 本地数据忽略
+.trae/*
+!.trae/rules/
+# Claude Code 本地覆盖配置（团队共享的 .claude/settings.json 不受影响）
+.claude/settings.local.json

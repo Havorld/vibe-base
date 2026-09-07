@@ -1,6 +1,6 @@
 {
   "project": "vibe-base",
-  "last_updated": "2026-08-27",
+  "last_updated": "2026-09-07",
   "rules": {
     "single_active_feature_per_area": true,
     "passing_requires_evidence": true,
@@ -46,6 +46,16 @@
       ],
       "blocker": "",
       "notes": ""
+    },
+    {
+      "id": "base-003",
+      "priority": 3,
+      "area": "tooling",
+      "title": "CLI 状态总览与登记闭环（vibe list/add/--version）",
+      "status": "passing",
+      "evidence": [
+        "2026-09-07：pytest 58 用例全通过（覆盖率 90%），vibe lint / typecheck 全绿；vibe list/add/--version 实际执行输出正常，重复 id 拒绝与优先级自动编号经测试覆盖"
+      ]
     }
   ]
 }

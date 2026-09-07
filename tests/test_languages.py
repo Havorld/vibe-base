@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from scaffold.languages import PROFILES, detect_language
 
 
@@ -50,6 +52,14 @@ def test_all_profiles_have_typecheck_command() -> None:
         assert profile.typecheck, f"{key} 缺少 typecheck 命令"
 
 
+def test_detect_rust_by_cargo_toml(tmp_path: Path) -> None:
+    (tmp_path / "Cargo.toml").write_text("[package]\nname = 'x'\n", encoding="utf-8")
+    profile = detect_language(tmp_path)
+    assert profile is not None
+    assert profile.key == "rust"
+    assert profile.test == ("cargo", "test")
+
+
 def test_detect_scala_by_build_sbt(tmp_path: Path) -> None:
     (tmp_path / "build.sbt").write_text("// sbt", encoding="utf-8")
     profile = detect_language(tmp_path)
@@ -60,6 +70,17 @@ def test_detect_scala_by_build_sbt(tmp_path: Path) -> None:
 
 def test_detect_returns_none_on_empty_dir(tmp_path: Path) -> None:
     assert detect_language(tmp_path) is None
+
+
+def test_unknown_explicit_language_warns_and_stops(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # 显式声明写错（如 kotlin）时明确告警并返回 None，
+    # 不回退标记探测（否则 pyproject 标记会误命中 python profile）。
+    (tmp_path / "pyproject.toml").write_text("[tool.vibe]\nlanguage = 'kotlin'\n", encoding="utf-8")
+    profile = detect_language(tmp_path)
+    assert profile is None
+    assert "kotlin" in capsys.readouterr().err
 
 
 def test_explicit_language_overrides_detection(tmp_path: Path) -> None:

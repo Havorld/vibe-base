@@ -47,7 +47,54 @@ def test_set_status_rejects_invalid(handoff_repo: Path) -> None:
         tracker.set_status("f-001", "done")
 
 
+def test_set_status_rejects_passing_without_evidence(handoff_repo: Path) -> None:
+    # passing 必须走 mark_pass，set_status 是旁路，应被拒绝。
+    tracker = FeatureTracker(root=handoff_repo)
+    with pytest.raises(FeatureError, match="vibe pass"):
+        tracker.set_status("f-001", "passing")
+
+
+def test_load_rejects_corrupted_json(handoff_repo: Path) -> None:
+    # 损坏 JSON 包装为 FeatureError，CLI 层可读提示而非裸 traceback。
+    (handoff_repo / "docs" / "handoff" / "feature_list.json").write_text(
+        "{ broken", encoding="utf-8"
+    )
+    tracker = FeatureTracker(root=handoff_repo)
+    with pytest.raises(FeatureError, match="不是合法 JSON"):
+        tracker.load()
+
+
 def test_find_missing_feature(handoff_repo: Path) -> None:
     tracker = FeatureTracker(root=handoff_repo)
     with pytest.raises(FeatureError, match="功能不存在"):
         tracker.start("nope")
+
+
+def test_add_creates_not_started_feature(handoff_repo: Path) -> None:
+    tracker = FeatureTracker(root=handoff_repo)
+    feature = tracker.add("f-003", "功能三", area="gamma")
+    assert feature["status"] == "not_started"
+    assert feature["area"] == "gamma"
+    # 持久化生效，且可直接走后续状态流转。
+    assert tracker.load()["features"][2]["id"] == "f-003"
+    tracker.start("f-003")
+    assert tracker.load()["features"][2]["status"] == "in_progress"
+
+
+def test_add_rejects_duplicate_id(handoff_repo: Path) -> None:
+    tracker = FeatureTracker(root=handoff_repo)
+    with pytest.raises(FeatureError, match="已存在"):
+        tracker.add("f-001", "重复条目")
+
+
+def test_add_default_priority_is_next(handoff_repo: Path) -> None:
+    # 夹具中已有 priority 1/2，缺省自动编号应取最大值 + 1。
+    tracker = FeatureTracker(root=handoff_repo)
+    feature = tracker.add("f-003", "功能三")
+    assert feature["priority"] == 3
+
+
+def test_add_explicit_priority(handoff_repo: Path) -> None:
+    tracker = FeatureTracker(root=handoff_repo)
+    feature = tracker.add("f-003", "功能三", priority=10)
+    assert feature["priority"] == 10

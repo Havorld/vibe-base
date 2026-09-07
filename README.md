@@ -60,9 +60,11 @@ vibe auto-save
 
 | 命令 | 作用 |
 |---|---|
+| `vibe add <id> --title "..." [--area <区域>] [--priority <数字>]` | 登记新功能（not_started），优先级缺省自动编号 |
+| `vibe list` | 总览所有功能及其状态 |
 | `vibe start <id>` | 功能置为 in_progress（同区域单活跃约束） |
 | `vibe pass <id> --evidence "..."` | 功能置为 passing，证据必填 |
-| `vibe status <id> <status>` | 设置任意合法状态 |
+| `vibe status <id> <status>` | 设置状态（blocked / not_started；passing 需走 `vibe pass`） |
 | `vibe check` | 执行收尾门禁检查（结构完整性、状态约束） |
 | `vibe sync` | 将 Git 摘要同步进 progress.md 交接区块 |
 | `vibe load-context` | 输出会话恢复上下文 |
@@ -95,7 +97,7 @@ vibe auto-save
 ## 使用约定
 
 - **开始新会话**：让 AI 先读 `AGENTS.md`、`docs/project/PROJECT_SPEC.md`、`docs/project/TASKS.md` 与本次任务相关的规格，或直接执行 `vibe load-context`。
-- **新增功能**：复制 `docs/templates/TEMPLATE.md` 为 `docs/templates/<功能名>.md`，登记到 `feature_list.json` 后 `vibe start`。
+- **新增功能**：复制 `docs/templates/TEMPLATE.md` 为 `docs/templates/<功能名>.md`，用 `vibe add <id> --title "..."` 登记后 `vibe start`。
 - **会话收尾**：更新交接文档，执行 `vibe auto-save`。
 - **文档纪律**：
   - 只写"下次还需要的信息"，不写过程流水。

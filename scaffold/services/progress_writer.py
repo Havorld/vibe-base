@@ -48,12 +48,16 @@ def sync_handoff(active: list[dict], git: dict[str, str], root: Path | None = No
     """用最新交接区块覆盖 progress.md 中的锚点区域。
 
     若文件缺失锚点，则在文件开头插入一个新的交接区块。
+
+    锚点顺序错乱（END 出现在 BEGIN 之前）时视为手误文件，
+    不做替换而是插入新区块，避免静默丢弃锚点外的手写内容。
     """
     path = paths.progress_path(root)
     content = io.read_text(path)
     new_block = render_handoff(active, git)
 
-    if BEGIN in content and END in content:
+    anchored = BEGIN in content and END in content and content.index(BEGIN) < content.index(END)
+    if anchored:
         head, _, rest = content.partition(BEGIN)
         _, _, tail = rest.partition(END)
         content = f"{head}{new_block}{tail}"

@@ -30,13 +30,15 @@ if ! command -v uv >/dev/null 2>&1; then
 fi
 echo "uv 版本：$(uv --version)"
 
-# 2. 用 uv 创建虚拟环境并安装工具层（可编辑安装 + 测试依赖）。
+# 2. 用 uv 创建虚拟环境并按 lockfile 安装工具层（可编辑安装 + dev 依赖组，
+#    含 pytest / mypy / ruff，与 pyproject.toml 的 [dependency-groups] 单一来源）。
 #    --python 指定版本：缺失时 uv 会自动下载对应解释器，用户无感知。
-if uv venv .venv --python "$PYTHON_VERSION" 2>/dev/null \
-  && uv pip install --python .venv/bin/python -q -e . pytest pytest-cov mypy 2>/dev/null; then
+#    两步分开判断且不吞 stderr：安装失败时保留真实报错，便于排查。
+if uv venv .venv --python "$PYTHON_VERSION" && uv sync --quiet; then
   echo "✅ 环境初始化完成（uv 引导）。"
 else
   # 3. 兜底：无网络等场景下，回退系统 Python 自建环境。
+  #    pip 不识别 PEP 735 依赖组，工具清单与 [dependency-groups] 保持手动同步。
   echo "⚠️  uv 引导失败，尝试系统 Python 兜底..."
   PYTHON_BIN=""
   for candidate in python3.11 python3.12 python3.13 python3.14 python3; do
@@ -53,12 +55,15 @@ else
   echo "使用系统 $PYTHON_BIN 创建虚拟环境..."
   "$PYTHON_BIN" -m venv .venv
   ./.venv/bin/pip install -q --upgrade pip
-  ./.venv/bin/pip install -q -e . pytest pytest-cov mypy
+  ./.venv/bin/pip install -q -e . pytest pytest-cov mypy ruff
   echo "✅ 环境初始化完成（系统 Python 兜底）。"
 fi
 
 # 4. 安装 git pre-commit 钩子（提交前自动跑门禁 + lint + 类型检查）。
-./.venv/bin/vibe hooks install
+#    CI 等非交互场景设 VIBE_NO_HOOKS=1 跳过。
+if [ "${VIBE_NO_HOOKS:-0}" != "1" ]; then
+  ./.venv/bin/vibe hooks install
+fi
 
 echo ""
 echo "常用命令（可先执行 source .venv/bin/activate）："

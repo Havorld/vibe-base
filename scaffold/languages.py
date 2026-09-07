@@ -4,8 +4,9 @@
 语言特定的命令（setup/lint/format/typecheck/test）集中收敛到本模块的 profile 表，
 新增语言只需追加一个 profile，不改任何上层代码。
 
-探测规则：按 detect_order 依次检查标记文件，命中即选定该语言配置；
-多标记文件共存时以先命中者为准。两种显式覆盖方式（均在 pyproject.toml）：
+探测规则：按 profile 表顺序（python 在前）依次检查标记文件，命中即选定该语言
+配置；多标记文件共存（如 TS + Python 混合仓）以先命中者为准，需要精确控制时
+用显式声明。两种显式覆盖方式（均在 pyproject.toml）：
 - [tool.vibe].language：直接指定语言，跳过标记文件探测；
 - [tool.vibe.commands]：覆盖个别命令（字符串或数组），适配与默认约定
   不同的实际工具链，无需修改本模块源码。
@@ -14,6 +15,8 @@
 from __future__ import annotations
 
 import shlex
+import sys
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -37,14 +40,16 @@ class LanguageProfile:
 
 # 内置语言配置。新增语言在此追加即可。
 PROFILES: dict[str, LanguageProfile] = {
+    # 命令作用域默认为整个仓库（`.`），避免硬编码模板自身的目录结构；
+    # 需要缩小作用域时在 pyproject.toml 的 [tool.vibe.commands] 覆盖。
     "python": LanguageProfile(
         key="python",
         label="Python",
         markers=("pyproject.toml", "setup.py", "requirements.txt"),
         setup=("uv", "sync"),
-        lint=("ruff", "check", "scaffold", "src"),
-        fmt=("ruff", "format", "scaffold", "src"),
-        typecheck=("mypy", "scaffold", "src"),
+        lint=("ruff", "check", "."),
+        fmt=("ruff", "format", "."),
+        typecheck=("mypy", "."),
         test=("pytest", "-q"),
     ),
     "node": LanguageProfile(
@@ -69,6 +74,8 @@ PROFILES: dict[str, LanguageProfile] = {
     ),
     # Gradle 构建的 JVM 项目（Java / Kotlin / Scala 均可）单独成档，
     # 避免 Gradle 标记文件命中 java profile 后被误分发到 mvn 命令。
+    # typecheck 用 classes/testClasses 而非 compileJava：后者不覆盖
+    # Kotlin/Scala 源码，classes 会编译全部 JVM 源集。
     "gradle": LanguageProfile(
         key="gradle",
         label="JVM（Gradle）",
@@ -76,7 +83,7 @@ PROFILES: dict[str, LanguageProfile] = {
         setup=("./gradlew", "-q", "dependencies"),
         lint=("./gradlew", "-q", "checkstyleMain"),
         fmt=("./gradlew", "-q", "spotlessApply"),
-        typecheck=("./gradlew", "-q", "compileJava", "compileTestJava"),
+        typecheck=("./gradlew", "-q", "classes", "testClasses"),
         test=("./gradlew", "-q", "test"),
     ),
     "go": LanguageProfile(
@@ -88,6 +95,16 @@ PROFILES: dict[str, LanguageProfile] = {
         fmt=("gofmt", "-w", "."),
         typecheck=("go", "build", "./..."),
         test=("go", "test", "./..."),
+    ),
+    "rust": LanguageProfile(
+        key="rust",
+        label="Rust",
+        markers=("Cargo.toml",),
+        setup=("cargo", "fetch"),
+        lint=("cargo", "clippy", "--all-targets", "--", "-D", "warnings"),
+        fmt=("cargo", "fmt", "--all"),
+        typecheck=("cargo", "check", "--all-targets"),
+        test=("cargo", "test"),
     ),
     # Scala 主流构建为 sbt；用 Maven/Gradle 构建的 Scala 项目走
     # java / gradle profile 即可（mvn/gradlew 命令对 Scala 同样适用）。
@@ -116,6 +133,13 @@ def detect_language(root: Path | None = None) -> LanguageProfile | None:
     explicit = str(vibe_cfg.get("language", ""))
     if explicit:
         if explicit not in PROFILES:
+            # 显式声明写错（如 kotlin/flutter）时明确告警并停止，
+            # 不回退标记探测——那会命中 pyproject 的 python profile，分发到错误命令。
+            print(
+                f"⚠️  [tool.vibe].language = '{explicit}' 不是内置语言"
+                f"（可选：{' / '.join(PROFILES)}），请修正后再试",
+                file=sys.stderr,
+            )
             return None
         profile = PROFILES[explicit]
     else:
@@ -134,10 +158,6 @@ def _read_vibe_config(root: Path) -> dict[str, Any]:
     """从 pyproject.toml 读取 [tool.vibe] 配置；不可用时返回空字典。"""
     pyproject = root / "pyproject.toml"
     if not pyproject.exists():
-        return {}
-    try:
-        import tomllib
-    except ModuleNotFoundError:  # Python < 3.11 回退为无显式声明
         return {}
     try:
         with pyproject.open("rb") as fp:

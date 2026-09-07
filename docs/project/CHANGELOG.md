@@ -6,6 +6,10 @@
 
 ### Added
 
+- `vibe add <id> --title "..." [--area] [--priority]`：通过 CLI 登记新功能，「登记→流转」全程走 CLI，闭环单一来源原则
+- `vibe list`：总览所有功能及其状态（中大型项目多功能跟踪）
+- `vibe --version`：输出版本号
+- `rust` 语言 profile（`rules/rust.md` + `scaffold/languages.py`）
 - 模板初始化：核心协作规范（AGENTS.md 单一来源 + Trae/Claude 入口）
 - 语言插件层 `rules/`（python 含 AI/ML 专项 / typescript-node / react-typescript / general-frontend / java）
 - 项目管理文档模板（PROJECT_SPEC / TASKS / DECISIONS / ROADMAP / CHANGELOG，现位于 `docs/project/`）
@@ -15,7 +19,7 @@
 - 提示词库使用说明 `docs/prompts/README.md`
 - 协作自动化工具层 `scaffold/`（纯标准库）：状态流转、交接同步、门禁检查、多语言质量命令，`vibe` 统一入口
 - 多语言工具链适配层 `scaffold/languages.py`（内置 python / node / java / gradle / go / scala profile）
-- `tests/` 测试套件（34 用例，覆盖率 88%）与 `pyproject.toml`（`[tool.vibe].language` 声明 + pytest/ruff 配置）
+- `tests/` 测试套件（58 用例，覆盖率 90%）与 `pyproject.toml`（`[tool.vibe].language` 声明 + pytest/ruff 配置）
 - 动态交接三件套 `docs/handoff/`：`feature_list.json`（状态真相源）/ `progress.md`（会话流水）/ `checklist.md`（收尾门禁）
 
 ### Changed

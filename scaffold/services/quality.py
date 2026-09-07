@@ -19,17 +19,22 @@ from .gate_checker import run_checks
 def _run(cmd: tuple[str, ...], root: Path) -> int:
     """在仓库根目录执行命令，回显输出并返回退出码。
 
-    命令不在 PATH 中时，回退查找项目本地 ``.venv/bin/<cmd>``，
-    保证未激活虚拟环境（如 git 钩子）时也能执行工具层命令。
+    命令查找顺序：PATH → 仓库根目录下的相对路径（如 ``./gradlew``，
+    按仓库根而非进程 cwd 解析，保证在子目录执行也能命中）→
+    项目 ``.venv/bin``（未激活虚拟环境（如 git 钩子）时的兜底）。
     """
     print(f"$ {' '.join(cmd)}")
-    executable = shutil.which(cmd[0]) or (
-        root / ".venv" / "bin" / cmd[0] if (root / ".venv" / "bin" / cmd[0]).exists() else None
-    )
+    executable = shutil.which(cmd[0])
+    if executable is None and "/" in cmd[0] and (root / cmd[0]).exists():
+        executable = str(root / cmd[0])
     if executable is None:
-        print(f"❌ 未找到命令：{cmd[0]}，请先安装对应工具链")
+        venv_bin = root / ".venv" / "bin" / cmd[0]
+        if venv_bin.exists():
+            executable = str(venv_bin)
+    if executable is None:
+        print(f"❌ 未找到命令：{cmd[0]}，请先安装对应工具链，或在 [tool.vibe.commands] 覆盖")
         return 127
-    return subprocess.run([str(executable), *cmd[1:]], cwd=root, check=False).returncode
+    return subprocess.run([executable, *cmd[1:]], cwd=root, check=False).returncode
 
 
 def _resolve(root: Path | None) -> tuple[Path, LanguageProfile | None]:
@@ -138,5 +143,5 @@ def install_hooks(root: Path | None = None) -> int:
     )
     hook.chmod(0o755)
     print(f"✅ 已安装 pre-commit 钩子：{hook}")
-    print("   每次 git commit 前将自动执行：门禁 + lint + 类型检查 + 测试")
+    print("   每次 git commit 前将自动执行：门禁 + lint + 类型检查（测试交给 vibe test / CI）")
     return 0

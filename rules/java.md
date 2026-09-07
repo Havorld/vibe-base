@@ -14,7 +14,7 @@
 
 ## 代码规范
 
-- Lint/format：Spotless（统一接 google-java-format 或 palantir 格式）；CI 里跑 `mvn spotless:check`
+- Lint：Checkstyle 做约束检查（`mvn checkstyle:check`）；格式化用 Spotless（统一接 google-java-format 或 palantir 格式），CI 里跑 `mvn spotless:check`
 - Lombok 允许用于样板代码（`@Data` 慎用，对外 DTO 不用 `@Data` 避免暴露 setter）
 - Optional 用于返回值，不用于字段/参数；不忽略返回的 Optional
 - 不吞异常：捕获后要么处理、要么转译为业务异常抛出；禁止空 catch 块

@@ -4,6 +4,8 @@
 是协作自动化（hooks / CI / 手动）共用的唯一入口。
 
 用法：
+    vibe add <feature_id> --title "功能标题" [--area <区域>] [--priority <数字>]
+    vibe list
     vibe start <feature_id>
     vibe pass <feature_id> --evidence "验证说明"
     vibe status <feature_id> <status>
@@ -25,6 +27,7 @@ from __future__ import annotations
 import argparse
 import sys
 
+from . import __version__
 from .core.models import IN_PROGRESS, VALID_STATUSES
 from .services import git_client, progress_writer, quality
 from .services.feature_tracker import FeatureError, FeatureTracker
@@ -35,6 +38,35 @@ def _active_features(tracker: FeatureTracker) -> list[dict]:
     """返回当前所有 in_progress 功能。"""
     data = tracker.load()
     return [f for f in data.get("features", []) if f.get("status") == IN_PROGRESS]
+
+
+def cmd_add(args: argparse.Namespace) -> int:
+    tracker = FeatureTracker()
+    feature = tracker.add(args.feature_id, args.title, area=args.area, priority=args.priority)
+    print(f"✅ 已登记功能 {feature['id']}（not_started）：{feature['title']}")
+    print(f"   下一步可执行：vibe start {feature['id']}")
+    return 0
+
+
+def cmd_list(args: argparse.Namespace) -> int:
+    tracker = FeatureTracker()
+    features = tracker.load().get("features", [])
+    if not features:
+        print("暂无功能条目，可用 vibe add <id> --title \"...\" 登记。")
+        return 0
+    print(f"{'ID':<12}{'状态':<14}{'区域':<10}标题")
+    for feature in features:
+        if not isinstance(feature, dict):
+            continue
+        status = str(feature.get("status", "unknown"))
+        area = str(feature.get("area", ""))
+        print(
+            f"{feature.get('id', ''):<12}"
+            f"{status:<14}"
+            f"{area:<10}"
+            f"{feature.get('title', '')}"
+        )
+    return 0
 
 
 def cmd_start(args: argparse.Namespace) -> int:
@@ -135,7 +167,17 @@ def cmd_hooks_install(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     """构建命令行解析器。"""
     parser = argparse.ArgumentParser(prog="vibe", description="多语言 Vibe Coding 自动化入口")
+    parser.add_argument("--version", action="version", version=f"vibe {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_add = sub.add_parser("add", help="登记新功能（not_started）")
+    p_add.add_argument("feature_id")
+    p_add.add_argument("--title", required=True, help="功能标题")
+    p_add.add_argument("--area", default="", help="所属区域（同区域单活跃约束按此分组）")
+    p_add.add_argument("--priority", type=int, default=None, help="优先级，缺省自动编号")
+    p_add.set_defaults(func=cmd_add)
+
+    sub.add_parser("list", help="总览所有功能及状态").set_defaults(func=cmd_list)
 
     p_start = sub.add_parser("start", help="将功能置为 in_progress")
     p_start.add_argument("feature_id")
@@ -146,7 +188,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_pass.add_argument("--evidence", required=True, help="可审计的验证说明")
     p_pass.set_defaults(func=cmd_pass)
 
-    p_status = sub.add_parser("status", help="设置任意合法状态")
+    p_status = sub.add_parser("status", help="设置状态（passing 需走 vibe pass 附证据）")
     p_status.add_argument("feature_id")
     p_status.add_argument("status", choices=sorted(VALID_STATUSES))
     p_status.set_defaults(func=cmd_status)

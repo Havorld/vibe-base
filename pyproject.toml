@@ -10,8 +10,19 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
 
+# 声明构建后端，uv sync 才会把本项目按可编辑方式安装并生成 vibe 入口；
+# 缺失时 uv 视为"非打包项目"，跳过 project.scripts 的安装。
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
 [project.scripts]
 vibe = "scaffold.cli:main"
+
+# 工具层质量命令（vibe lint/test/typecheck）所需工具的唯一定义处；
+# `uv sync` 默认安装 dev 组，`vibe setup`（uv sync）即可获得完整工具链。
+[dependency-groups]
+dev = ["pytest", "pytest-cov", "mypy", "ruff"]
 
 [tool.setuptools.packages.find]
 where = ["."]

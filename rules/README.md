@@ -12,6 +12,24 @@
 
 混合技术栈项目（如前端 TS + 后端 Python）可以同时引用多个片段。
 
+## 现有片段清单
+
+| 文件 | 适用栈 | 常见组合 |
+|---|---|---|
+| `typescript-node.md` | TypeScript / Node（前后端通用） | 前端与下两行组合；Node 后端单独引用 |
+| `general-frontend.md` | 框架无关的前端通用约定 | 与框架专属片段组合 |
+| `react-typescript.md` | React + TS | + `typescript-node.md` + `general-frontend.md` |
+| `vue-typescript.md` | Vue 3 + TS | + `typescript-node.md` + `general-frontend.md` |
+| `python.md` | Python（含 AI/ML 专项） | 单独引用 |
+| `java.md` | Java（Maven / Gradle） | 单独引用 |
+| `kotlin.md` | Kotlin（Gradle 构建） | Maven 构建另参 `java.md` |
+| `scala.md` | Scala（sbt 构建） | Maven/Gradle 构建参照 `java.md` |
+| `go.md` | Go | 单独引用 |
+| `rust.md` | Rust | 单独引用 |
+| `flutter.md` | Flutter/Dart | 单独引用（工具链暂未内置，走原生命令） |
+
+各栈脚手架命令与引用方式见 `presets/README.md`。
+
 ## 如何新增一个语言片段
 
 复制任意一个现有文件作为起点，按同样的结构补充：

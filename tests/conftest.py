@@ -28,12 +28,20 @@ _FEATURE_DATA = {
     "features": [
         {
             "id": "f-001",
+            "priority": 1,
             "area": "alpha",
             "title": "功能一",
             "status": "not_started",
             "evidence": [],
         },
-        {"id": "f-002", "area": "beta", "title": "功能二", "status": "not_started", "evidence": []},
+        {
+            "id": "f-002",
+            "priority": 2,
+            "area": "beta",
+            "title": "功能二",
+            "status": "not_started",
+            "evidence": [],
+        },
     ],
 }
 
@@ -46,7 +54,7 @@ _PROGRESS_TEXT = (
 
 @pytest.fixture
 def handoff_repo(tmp_path: Path) -> Path:
-    """在 tmp_path 下建立 docs/handoff 三件套，返回仓库根路径。"""
+    """在 tmp_path 下建立门禁要求的完整文档结构，返回仓库根路径。"""
     handoff = tmp_path / "docs" / "handoff"
     handoff.mkdir(parents=True)
     (handoff / "feature_list.json").write_text(
@@ -54,4 +62,10 @@ def handoff_repo(tmp_path: Path) -> Path:
     )
     (handoff / "progress.md").write_text(_PROGRESS_TEXT, encoding="utf-8")
     (handoff / "checklist.md").write_text("# 门禁清单\n", encoding="utf-8")
+    # 门禁除 handoff 三件套外还要求核心规则与项目状态文档存在。
+    (tmp_path / "AGENTS.md").write_text("# 协作规范\n", encoding="utf-8")
+    project = tmp_path / "docs" / "project"
+    project.mkdir(parents=True)
+    (project / "PROJECT_SPEC.md").write_text("# 项目规格\n", encoding="utf-8")
+    (project / "TASKS.md").write_text("# 任务\n", encoding="utf-8")
     return tmp_path
